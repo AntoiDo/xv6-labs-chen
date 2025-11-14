@@ -1,0 +1,12 @@
+{
+    "files.associations": {
+        "user.h": "c",
+        "stat.h": "c",
+        "types.h": "c",
+        "proc.h": "c",
+        "sysinfo.h": "c",
+        "syscall.h": "c",
+        "defs.h": "c",
+        "param.h": "c"
+    }
+}
