@@ -77,10 +77,40 @@ sys_sleep(void)
 
 
 #ifdef LAB_PGTBL
-int
+uint64
 sys_pgaccess(void)
 {
-  // lab pgtbl: your code here.
+  uint64 buf;     // 用户给的起始虚拟地址
+  int npages;
+  uint64 abits;   // 用于写回给用户的 bitmap 的地址（用户空间）
+
+  struct proc *p = myproc();
+
+  // 取参数
+  if(argaddr(0, &buf) < 0 ||
+     argint(1, &npages) < 0 ||
+     argaddr(2, &abits) < 0)
+    return -1;
+
+  uint64 bitmap = 0;
+
+  for(int i = 0; i < npages; i++){
+    uint64 va = buf + i * PGSIZE;
+
+    pte_t *pte = walk(p->pagetable, va, 0);
+    if(pte == 0)
+      continue;
+
+    if(*pte & PTE_A){
+      bitmap |= (1L << i);   // 这一页访问过
+      *pte &= ~PTE_A;        // 清掉 accessed bit
+    }
+  }
+
+  // 写回给用户 abits
+  if(copyout(p->pagetable, abits, (char*)&bitmap, sizeof(bitmap)) < 0)
+    return -1;
+
   return 0;
 }
 #endif
